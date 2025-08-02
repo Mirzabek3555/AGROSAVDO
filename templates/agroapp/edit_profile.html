@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profilni tahrirlash - AgroSavdo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>Profilni tahrirlash
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Profile Image -->
+                            <div class="col-12 mb-4">
+                                <div class="text-center">
+                                    <div class="position-relative d-inline-block">
+                                        <div id="profile-preview" class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto" 
+                                             style="width: 150px; height: 150px; border: 3px dashed #dee2e6;">
+                                            {% if user.profile_image %}
+                                            <img src="{{ user.profile_image.url }}" class="rounded-circle" style="width: 100%; height: 100%; object-fit: cover;">
+                                            {% else %}
+                                            <i class="fas fa-user text-muted" style="font-size: 4rem;"></i>
+                                            {% endif %}
+                                        </div>
+                                        <label for="{{ form.profile_image.id_for_label }}" class="btn btn-sm btn-outline-success position-absolute bottom-0 end-0">
+                                            <i class="fas fa-camera"></i>
+                                        </label>
+                                        {% if user.profile_image %}
+                                        <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0" 
+                                                onclick="deleteProfileImage()" title="Rasmni o'chirish">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                    {{ form.profile_image }}
+                                    <small class="text-muted d-block mt-2">Profil rasmi (ixtiyoriy)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- First Name -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                    <i class="fas fa-user me-1"></i>{{ form.first_name.label }}
+                                </label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.first_name.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Last Name -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                    <i class="fas fa-user me-1"></i>{{ form.last_name.label }}
+                                </label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.last_name.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="mb-3">
+                            <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                                <i class="fas fa-phone me-1"></i>{{ form.phone_number.label }}
+                            </label>
+                            {{ form.phone_number }}
+                            {% if form.phone_number.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.phone_number.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-4">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">
+                                <i class="fas fa-envelope me-1"></i>{{ form.email.label }}
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.email.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Location Fields -->
+                        <div class="row">
+                            <!-- Region -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.region_id.id_for_label }}" class="form-label">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ form.region_id.label }}
+                                </label>
+                                <select name="{{ form.region_id.name }}" id="{{ form.region_id.id_for_label }}" class="form-control">
+                                    <option value="">Viloyatni tanlang</option>
+                                </select>
+                                {% if form.region_id.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.region_id.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- District -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.district_id.id_for_label }}" class="form-label">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ form.district_id.label }}
+                                </label>
+                                <select name="{{ form.district_id.name }}" id="{{ form.district_id.id_for_label }}" class="form-control">
+                                    <option value="">Tumanni tanlang</option>
+                                </select>
+                                {% if form.district_id.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.district_id.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>Saqlash
+                            </button>
+                            <a href="{% url 'agroapp:profile' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Orqaga
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Profile image preview
+document.getElementById('{{ form.profile_image.id_for_label }}').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('profile-preview');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" class="rounded-circle" style="width: 100%; height: 100%; object-fit: cover;">`;
+        }
+        reader.readAsDataURL(file);
+    } else {
+        preview.innerHTML = '<i class="fas fa-user text-muted" style="font-size: 4rem;"></i>';
+    }
+});
+
+// Phone number formatting
+document.getElementById('{{ form.phone_number.id_for_label }}').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.startsWith('998')) {
+        value = '+' + value;
+    } else if (value.startsWith('0')) {
+        value = '+998' + value.substring(1);
+    } else if (value.length > 0 && !value.startsWith('+')) {
+        value = '+998' + value;
+    }
+    e.target.value = value;
+});
+
+// Location selection functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const regionSelect = document.getElementById('{{ form.region_id.id_for_label }}');
+    const districtSelect = document.getElementById('{{ form.district_id.id_for_label }}');
+    
+    // Current values from the form
+    const currentRegionId = '{{ form.region_id.value|default:"" }}';
+    const currentDistrictId = '{{ form.district_id.value|default:"" }}';
+    
+    // Load regions on page load
+    loadRegions();
+    
+    // Region change event
+    regionSelect.addEventListener('change', function() {
+        const regionId = this.value;
+        if (regionId) {
+            loadDistricts(regionId);
+        } else {
+            districtSelect.innerHTML = '<option value="">Tumanni tanlang</option>';
+        }
+    });
+    
+    // District change event
+    districtSelect.addEventListener('change', function() {
+        const districtId = this.value;
+        if (districtId) {
+            // No quarters to load, as MFY is removed
+        } else {
+            // Clear any quarter selection if needed
+        }
+    });
+});
+
+// Load regions
+function loadRegions() {
+    fetch('{% url "agroapp:load_regions" %}')
+        .then(response => response.json())
+        .then(data => {
+            const regionSelect = document.getElementById('{{ form.region_id.id_for_label }}');
+            regionSelect.innerHTML = '<option value="">Viloyatni tanlang</option>';
+            
+            data.regions.forEach(region => {
+                const option = document.createElement('option');
+                option.value = region.id;
+                option.textContent = region.name;
+                if (region.id == '{{ form.region_id.value|default:"" }}') {
+                    option.selected = true;
+                }
+                regionSelect.appendChild(option);
+            });
+            
+            // If user has a region selected, load districts
+            if ('{{ form.region_id.value|default:"" }}') {
+                loadDistricts('{{ form.region_id.value }}');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading regions:', error);
+        });
+}
+
+// Load districts for selected region
+function loadDistricts(regionId) {
+    fetch(`{% url "agroapp:get_districts" 0 %}`.replace('0', regionId))
+        .then(response => response.json())
+        .then(data => {
+            const districtSelect = document.getElementById('{{ form.district_id.id_for_label }}');
+            districtSelect.innerHTML = '<option value="">Tumanni tanlang</option>';
+            
+            data.districts.forEach(district => {
+                const option = document.createElement('option');
+                option.value = district.id;
+                option.textContent = district.name;
+                if (district.id == '{{ form.district_id.value|default:"" }}') {
+                    option.selected = true;
+                }
+                districtSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading districts:', error);
+        });
+}
+
+// Load quarters for selected district
+function loadQuarters(districtId) {
+    // This function is no longer needed as MFY is removed
+}
+
+// Delete profile image
+function deleteProfileImage() {
+    if (confirm('Profil rasmini o\'chirishni xohlaysizmi?')) {
+        fetch('{% url "agroapp:delete_profile_image" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the preview to show default icon
+                const preview = document.getElementById('profile-preview');
+                preview.innerHTML = '<i class="fas fa-user text-muted" style="font-size: 4rem;"></i>';
+                
+                // Remove the delete button
+                const deleteBtn = document.querySelector('button[onclick="deleteProfileImage()"]');
+                if (deleteBtn) {
+                    deleteBtn.remove();
+                }
+                
+                // Show success message
+                alert('Profil rasmi muvaffaqiyatli o\'chirildi!');
+            } else {
+                alert('Xatolik yuz berdi: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Xatolik yuz berdi!');
+        });
+    }
+}
+</script>
+{% endblock %} 
