@@ -276,8 +276,6 @@ def create_announcement(request):
             messages.error(request, "Xatolik yuz berdi. Iltimos, ma'lumotlarni tekshiring.")
     else:
         form = AnnouncementForm()
-        # Populate location choices
-        form.fields['location'].choices = get_location_choices()
         # Set default contact phone to user's phone number
         form.fields['contact_phone'].initial = request.user.phone_number
     
@@ -378,8 +376,6 @@ def edit_announcement(request, pk):
             messages.error(request, "Xatolik yuz berdi. Iltimos, ma'lumotlarni tekshiring.")
     else:
         form = AnnouncementForm(instance=announcement)
-        # Populate location choices
-        form.fields['location'].choices = get_location_choices()
         # Set default contact phone to user's phone number
         form.fields['contact_phone'].initial = request.user.phone_number
     

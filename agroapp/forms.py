@@ -312,6 +312,12 @@ class AnnouncementForm(forms.ModelForm):
     class Meta:
         model = Announcement
         fields = ('title', 'description', 'price', 'quantity', 'unit', 'category', 'location', 'contact_phone')
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Import here to avoid circular imports
+        from .views import get_location_choices
+        self.fields['location'].choices = get_location_choices()
 
 
 class RatingForm(forms.ModelForm):
